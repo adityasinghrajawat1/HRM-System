@@ -1,0 +1,19 @@
+spring:
+  config:
+    import: "configserver:"
+  profiles:
+    active: dev
+
+  application:
+    name: COMMON-SERVICE
+  cloud:
+    config:
+      discovery:
+        enabled: true
+        service-id: CONFIG-SERVER
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
