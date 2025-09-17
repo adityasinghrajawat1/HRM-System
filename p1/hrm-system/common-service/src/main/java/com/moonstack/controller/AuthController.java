@@ -1,7 +1,10 @@
 package com.moonstack.controller;
 
 import com.moonstack.constants.Message;
+import com.moonstack.dtos.request.AuthRequest;
+import com.moonstack.dtos.response.AuthResponse;
 import com.moonstack.dtos.response.SessionLogsResponse;
+import com.moonstack.jwt.JwtService;
 import com.moonstack.response.ApiResponse;
 import com.moonstack.response.PageResponse;
 import com.moonstack.service.AuthService;
@@ -9,11 +12,16 @@ import com.moonstack.service.SessionLogsService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+@Slf4j
 @RestController
 @Tag(name = "Login &  Logout API's", description = "Operations related to user management")
 public class AuthController
@@ -23,6 +31,12 @@ public class AuthController
 
     @Autowired
     private SessionLogsService sessionLoginService;
+
+    @Autowired
+    private AuthenticationManager authManager;
+
+    @Autowired
+    private JwtService jwtService;
 
 //    @Autowired
 //    private ServletContext context;
@@ -92,4 +106,20 @@ public class AuthController
 //                .build();
 //        return new ResponseEntity<>(response,HttpStatus.OK);
 //    }
+
+@PostMapping("/login")
+public ResponseEntity<?> login(@RequestBody AuthRequest request) {
+    try {
+        Authentication auth = authManager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
+        if (auth.isAuthenticated()) {
+            AuthResponse authResponse = authService.login(request);
+            return ResponseEntity.ok(authResponse);
+        }
+    } catch (Exception e) {
+        log.error("login failed : {}", e.getMessage());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+}
 }
