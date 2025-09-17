@@ -7,11 +7,13 @@ import com.moonstack.dtos.request.SessionLogsRequest;
 import com.moonstack.dtos.response.AuthResponse;
 import com.moonstack.entity.RefreshToken;
 import com.moonstack.entity.User;
+import com.moonstack.jwt.JwtService;
 import com.moonstack.service.AuthService;
 import com.moonstack.service.RefreshTokenService;
 import com.moonstack.service.SessionLogsService;
 import com.moonstack.service.UserService;
 import com.moonstack.utils.JwtTokenUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -23,6 +25,7 @@ import java.time.LocalDateTime;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class AuthServiceImpl implements AuthService
 {
@@ -40,6 +43,13 @@ public class AuthServiceImpl implements AuthService
 
     @Autowired
     private RefreshTokenService refreshTokenService;
+
+    @Autowired
+    private AuthenticationManager authManager;
+
+    @Autowired
+    private JwtService jwtService;
+
 
 //    @Override
 //    public String login(int count)
@@ -77,6 +87,7 @@ public class AuthServiceImpl implements AuthService
         String reason = null;
 
         try {
+            authRequest.validate();
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(authRequest.getEmail(), authRequest.getPassword()));
             UserDetails userDetails = userService.loadUserByUsername(user.getEmail());
@@ -85,7 +96,7 @@ public class AuthServiceImpl implements AuthService
                     .map(GrantedAuthority::getAuthority)
                     .collect(Collectors.toSet());
 
-            accessToken = jwtTokenUtil.generateJwtToken(userDetails.getUsername(), user.getId(), roles);
+            accessToken = jwtService.generateToken(userDetails);
             RefreshToken refreshToken = refreshTokenService.createRefreshToken(user.getId());
             refreshTokenValue = refreshToken.getToken();
 
@@ -98,18 +109,17 @@ public class AuthServiceImpl implements AuthService
             reason = ex.getMessage();
             throw ex;
         } finally {
-            final User finalUser = user;
             SessionLogsRequest sessionLoginRequest = SessionLogsRequest.builder()
                     .action(Message.LOGIN)
                     .reason(reason)
                     .user(user)
                     .build();
-            if (finalUser != null) {
+            if (user != null) {
                 new Thread(() -> {
                     try {
                         sessionLoginService.recordLogs(sessionLoginRequest);
                     } catch (Exception logEx) {
-                        logEx.printStackTrace();
+                      log.error("Session logging failed : {}", logEx.getMessage());
                     }
                 }).start();
             }
