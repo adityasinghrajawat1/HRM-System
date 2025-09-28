@@ -1,7 +1,11 @@
 spring:
   application:
     name: DISCOVERY-SERVICE
-
+  zipkin:
+    base-url: http://localhost:9411
+    enabled: true
+  service:
+    name: ${spring.application.name}
 server:
   port: 8761
 
@@ -17,3 +21,6 @@ management:
         enabled: false
       exposure:
         include: "*"
+  tracing:
+    sampling:
+      probability: 1.0
