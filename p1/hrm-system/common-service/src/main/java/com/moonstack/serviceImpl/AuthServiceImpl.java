@@ -11,7 +11,7 @@ import com.moonstack.service.AuthService;
 import com.moonstack.service.RefreshTokenService;
 import com.moonstack.service.SessionLogsService;
 import com.moonstack.service.UserService;
-import com.moonstack.utils.JwtTokenUtil;
+import com.moonstack.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -20,6 +20,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -36,7 +37,7 @@ public class AuthServiceImpl implements AuthService
     private AuthenticationManager authenticationManager;
 
     @Autowired
-    private JwtTokenUtil jwtTokenUtil;
+    private JwtUtil jwtTokenUtil;
 
     @Autowired
     private RefreshTokenService refreshTokenService;
@@ -85,7 +86,7 @@ public class AuthServiceImpl implements AuthService
                     .map(GrantedAuthority::getAuthority)
                     .collect(Collectors.toSet());
 
-            accessToken = jwtTokenUtil.generateJwtToken(userDetails.getUsername(), user.getId(), roles);
+            accessToken = jwtTokenUtil.generateToken(userDetails.getUsername(), List.copyOf(roles));
             RefreshToken refreshToken = refreshTokenService.createRefreshToken(user.getId());
             refreshTokenValue = refreshToken.getToken();
 
@@ -136,7 +137,7 @@ public class AuthServiceImpl implements AuthService
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toSet());
 
-        String newAccessToken = jwtTokenUtil.generateJwtToken(userDetails.getUsername(),user.getId(),roles);
+        String newAccessToken = jwtTokenUtil.generateToken(userDetails.getUsername(),List.copyOf(roles));
 
         return AuthResponse.builder()
                 .token(newAccessToken)

@@ -5,16 +5,32 @@ spring:
     active: dev
   application:
     name: API-SERVICE
-
+  zipkin:
+    base-url: http://localhost:9411
+    enabled: true
+  service:
+    name: ${spring.application.name}
   cloud:
     gateway:
       routes:
         - id: USER-SERVICE
           uri: lb://USER-SERVICE
           predicates:
-            - Path=/api/user-service/**
+            - Path=/user/**
           filters:
-            - RewritePath=/api/user-service/(?<segment>.*), /${segment}
+            - StripPrefix=1
+        - id: ADMIN-SERVICE
+          uri: lb://ADMIN-SERVICE
+          predicates:
+            - Path=/admin/**
+          filters:
+            - StripPrefix=1
+        - id: common-service
+          uri: lb://COMMON-SERVICE
+          predicates:
+            - Path=/common/**
+          filters:
+            - StripPrefix=1
     config:
       discovery:
         enabled: true
@@ -29,7 +45,9 @@ management:
         enabled: false
       exposure:
         include: "*"
-
+  tracing:
+    sampling:
+      probability: 1.0
 logging:
   level:
     org.springframework.cloud.gateway: DEBUG

@@ -6,11 +6,11 @@ import com.moonstack.response.PageResponse;
 
 public interface SessionLogsService
 {
-//    String add(SessionLogsRequest request);
-//
-//    PageResponse<SessionLogsResponse> getAll(Integer page, Integer size);
-//
-//    SessionLogsResponse getById(String id);
+    String add(SessionLogsRequest request);
+
+    PageResponse<SessionLogsResponse> getAll(Integer page, Integer size);
+
+    SessionLogsResponse getById(String id);
 
     void recordLogs(SessionLogsRequest request);
 }

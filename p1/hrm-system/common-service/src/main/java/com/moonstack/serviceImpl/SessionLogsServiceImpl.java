@@ -23,7 +23,7 @@ public class SessionLogsServiceImpl implements SessionLogsService
 {
     @Autowired
     private SessionLogsRepository repository;
-
+//
 //    @Override
 //    public String add(SessionLogsRequest request)
 //    {
@@ -68,6 +68,21 @@ public class SessionLogsServiceImpl implements SessionLogsService
 //
 //        return SessionLoginTransformer.convertSessionLoginToSessionLoginResponse(sessionLogin);
 //    }
+
+    @Override
+    public String add(SessionLogsRequest request) {
+        return "";
+    }
+
+    @Override
+    public PageResponse<SessionLogsResponse> getAll(Integer page, Integer size) {
+        return null;
+    }
+
+    @Override
+    public SessionLogsResponse getById(String id) {
+        return null;
+    }
 
     @Override
     public void recordLogs(SessionLogsRequest request) {
